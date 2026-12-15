@@ -7,6 +7,7 @@ import { ThemeProvider } from '@/contexts/ThemeContext';
 import Layout           from '@/components/common/Layout';
 import ProtectedRoute   from '@/components/common/ProtectedRoute';
 import PublicOnlyRoute  from '@/components/common/PublicOnlyRoute';
+import LandingNavbar from '@/components/common/LandingNavbar';
 
 const Landing = lazy(() => import('@/pages/Landing'));
 const Login = lazy(() => import('@/pages/Login'));
@@ -40,7 +41,7 @@ export default function App() {
           <Toaster position="top-right" richColors closeButton />
           <Suspense fallback={<RouteLoader />}>
             <Routes>
-              <Route path="/" element={<Landing />} />
+              <Route path="/" element={<><LandingNavbar /><Suspense fallback={<div aria-hidden="true" className="min-h-screen bg-background dark:bg-sage-700" />}><Landing /></Suspense></>} />
               <Route path="/share" element={<Share />} />
               <Route path="/export" element={<Share />} />
               <Route path="/login" element={<PublicOnlyRoute><Login /></PublicOnlyRoute>} />

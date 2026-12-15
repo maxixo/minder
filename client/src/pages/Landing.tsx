@@ -1,19 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import AuthThemeToggle from '@/components/common/AuthThemeToggle';
-import BrandLogo from '@/components/common/BrandLogo';
 import { useAuth } from '@/contexts/useAuth';
-import { useTheme } from '@/contexts/useTheme';
 import '@/styles/pages/landing.css';
 
 const landscapeUrl = 'https://lh3.googleusercontent.com/aida-public/AB6AXuDXYq286VW1f18x4qR0D_EBxJje683pXioD7k_dhiwFf0zNbx__14iosn3l0URvO4VJFm5O64C8QjGo10GenFwh-z12q2hjP2x3RHpvSzq5TBwpPI3_WEH-n8c3MeOt5EF9wGmnnDhflGbdx6v5LdB0Zuf9c8MqO9UCoo72WTa7nxWJphQiPZnAdvAzyYcBcV8HIoBcLRt-ivSlfs4l9_kcY2KUjIkackTS914Uq4w28z13izsRTz6DdW1si7VbGkAntVYh8qZyYkio';
 const leafUrl = 'https://lh3.googleusercontent.com/aida-public/AB6AXuCYbatW62FFdeXo8LEnim5aLeeA6nNnIElL4cPd58OlOX8c9w0uVSNRXKey7L1xgsceyOGTujh-7Bp6TWhte-StUJTtMENJISoDShxgh5Re04aDjLOtRjWDbpASqW1QMN9tnISWIy3DufAsXeM7dIvlbGtxL46hqr7ZQGte-qBWc0s4uVgMosJrOgqDlWS2F0cJlA9mkdLq3CoaEyrbfamjSe90jYhw6KEi3_9ifxoKD8Ompa0PWUmrL8VDeta5mwkDwKfzB5bFxMLg';
-const navItems = [
-  { id: 'reflection', label: 'Reflection' },
-  { id: 'energy', label: 'Energy' },
-  { id: 'guidance', label: 'Guidance' },
-  { id: 'about', label: 'About' },
-] as const;
 const previewMoodBars = [4.1, 3.6, 4.4, 4.8, 4.2, 4.7, 4.5];
 const planFeatures = [
   {
@@ -74,10 +65,7 @@ const testimonials = [
 
 export default function Landing() {
   const { isAuthenticated } = useAuth();
-  const { isDarkMode } = useTheme();
   const pageRef = useRef<HTMLDivElement | null>(null);
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [activeSection, setActiveSection] = useState<(typeof navItems)[number]['id']>('reflection');
 
   const primaryCtaPath = useMemo(() => (isAuthenticated ? '/dashboard' : '/register'), [isAuthenticated]);
 
@@ -87,19 +75,6 @@ export default function Landing() {
 
     return () => {
       document.body.classList.remove('landing-page-body');
-    };
-  }, []);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
-    };
-
-    handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
     };
   }, []);
 
@@ -129,91 +104,11 @@ export default function Landing() {
     };
   }, []);
 
-  useEffect(() => {
-    const sections = navItems
-      .map(({ id }) => document.getElementById(id))
-      .filter((section): section is HTMLElement => section !== null);
-
-    if (!sections.length) return undefined;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visibleEntry = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-
-        if (visibleEntry?.target.id) {
-          setActiveSection(visibleEntry.target.id as (typeof navItems)[number]['id']);
-        }
-      },
-      {
-        rootMargin: '-20% 0px -55% 0px',
-        threshold: [0.2, 0.35, 0.5, 0.7],
-      }
-    );
-
-    sections.forEach((section) => observer.observe(section));
-
-    return () => {
-      observer.disconnect();
-    };
-  }, []);
-
   return (
     <div
       className="flex min-h-screen flex-col bg-background text-on-background selection:bg-primary-fixed selection:text-on-primary-fixed dark:bg-sage-700 dark:text-white"
       ref={pageRef}
     >
-      <nav className={`fixed left-0 top-0 z-50 w-full border-b border-primary/10 bg-white/30 backdrop-blur-sm transition-all duration-300 dark:border-white/10 dark:bg-[#15201a]/70 ${isScrolled ? 'py-2 shadow-sm dark:shadow-black/20' : 'py-4'}`}>
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-gutter">
-          <Link className="shrink-0" to="/">
-            <BrandLogo
-              className="gap-2"
-              iconClassName="h-8 w-8 md:h-9 md:w-9"
-              titleClassName="text-xl md:text-2xl"
-              tone={isDarkMode ? 'light' : 'brand'}
-              withWordmark
-            />
-          </Link>
-
-          <div className="hidden flex-1 items-center justify-center md:flex">
-            <div className="flex items-center gap-8 lg:gap-10">
-              {navItems.map(({ id, label }) => {
-                const isActive = activeSection === id;
-
-                return (
-                  <a
-                    key={id}
-                    className={`border-b-2 pb-1 font-body-md text-body-md transition-colors duration-300 ${
-                      isActive
-                        ? 'border-primary font-bold text-primary dark:border-primary-fixed dark:text-primary-fixed'
-                        : 'border-transparent font-medium text-on-surface-variant hover:text-primary dark:text-outline-variant dark:hover:text-primary-fixed'
-                    }`}
-                    href={`#${id}`}
-                    onClick={() => setActiveSection(id)}
-                  >
-                    {label}
-                  </a>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="flex items-center justify-between gap-3">
-            <AuthThemeToggle
-              aria-label={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="shrink-0"
-              showLabel={false}
-            />
-            <Link
-              className="hidden rounded-full bg-primary-container px-6 py-2 font-label-md text-label-md text-on-primary-container transition-all duration-200 hover:opacity-80 sm:inline-flex"
-              to={primaryCtaPath}
-            >
-              Start now
-            </Link>
-          </div>
-        </div>
-      </nav>
 
       <main className="flex-1">
         <section className="hero-bg relative flex min-h-screen items-center justify-center overflow-hidden pt-24">

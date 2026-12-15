@@ -1,4 +1,5 @@
 import clsx from 'clsx';
+import { Moon, Sun } from 'lucide-react';
 import { useTheme } from '@/contexts/useTheme';
 
 interface AuthThemeToggleProps {
@@ -20,7 +21,7 @@ export default function AuthThemeToggle({ className, showLabel = true }: AuthThe
       onClick={toggleTheme}
       type="button"
     >
-      <span className="material-symbols-outlined text-[18px]">{isDarkMode ? 'dark_mode' : 'light_mode'}</span>
+      {isDarkMode ? <Moon aria-hidden="true" className="h-[18px] w-[18px]" /> : <Sun aria-hidden="true" className="h-[18px] w-[18px]" />}
       {showLabel ? <span>{isDarkMode ? 'Dark mode' : 'Light mode'}</span> : null}
       <span
         className={clsx(
