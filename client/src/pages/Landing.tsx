@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
+import BrandLogo from '@/components/common/BrandLogo';
 import { useAuth } from '@/contexts/useAuth';
+import { useTheme } from '@/contexts/useTheme';
 import '@/styles/pages/landing.css';
 
 const landscapeUrl = 'https://lh3.googleusercontent.com/aida-public/AB6AXuDXYq286VW1f18x4qR0D_EBxJje683pXioD7k_dhiwFf0zNbx__14iosn3l0URvO4VJFm5O64C8QjGo10GenFwh-z12q2hjP2x3RHpvSzq5TBwpPI3_WEH-n8c3MeOt5EF9wGmnnDhflGbdx6v5LdB0Zuf9c8MqO9UCoo72WTa7nxWJphQiPZnAdvAzyYcBcV8HIoBcLRt-ivSlfs4l9_kcY2KUjIkackTS914Uq4w28z13izsRTz6DdW1si7VbGkAntVYh8qZyYkio';
@@ -65,6 +67,7 @@ const testimonials = [
 
 export default function Landing() {
   const { isAuthenticated } = useAuth();
+  const { isDarkMode } = useTheme();
   const pageRef = useRef<HTMLDivElement | null>(null);
 
   const primaryCtaPath = useMemo(() => (isAuthenticated ? '/dashboard' : '/register'), [isAuthenticated]);
